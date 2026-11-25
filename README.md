@@ -7,7 +7,7 @@
 ![APK Size](https://img.shields.io/badge/APK%20Size-~75%20KB-informational)
 ![Languages](https://img.shields.io/badge/Languages-Русский%20%7C%20English-blue)
 
-**Double Power Key** (`com.vivotomirpay.stub`) — лёгкое приложение для смартфонов **Vivo** и **iQOO** (прошивки **OriginOS** и **FuntouchOS**), которое переназначает **двойное нажатие кнопки питания** со стандартного китайского кошелька **Vivo Wallet** на:
+**Double Power Key** (`com.vivotomirpay.stub`) — лёгкое приложение для смартфонов **Vivo** и **iQOO** (прошивки **OriginOS** и **FuntouchOS**), которое переназначает **двойное нажатие кнопки питания** со стандартного китайского кошелька **Vivo Wallet**(Глобального Access Card) на:
 
 - запуск **Mir Pay**, **СБПэй** или **любого установленного приложения**;
 - переключение **фонарика**;
@@ -58,7 +58,7 @@ Category: android.intent.category.DEFAULT
 Extras:   lb_from = "2"
 ```
 
-По умолчанию в китайских прошивках OriginOS этот интент обрабатывается системным кошельком `com.vivo.wallet` (`com.vivo.pay.swing.activity.NewSwipeActivity`) или `com.vivo.seclient`.
+По умолчанию в прошивках OriginOS этот интент обрабатывается системным кошельком `com.vivo.wallet` (`com.vivo.pay.swing.activity.NewSwipeActivity`) или `com.vivo.seclient`.
 
 **Double Power Key** объявляет экспортированную Activity [`SwipeEntryActivity`](app/src/main/java/com/vivotomirpay/stub/SwipeEntryActivity.java) с тем же `<intent-filter>` и системными метаданными Vivo в [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml):
 
