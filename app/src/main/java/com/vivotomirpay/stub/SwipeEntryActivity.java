@@ -13,7 +13,9 @@ import android.view.WindowManager;
 /**
  * Прозрачная Activity-заглушка, перехватывающая системный вызов Vivo при двойном
  * нажатии кнопки питания:
- *   action = "vivo.intent.action.NFC_BUS_SWINGSPLASH"
+ *   action = "vivo.intent.action.NFC_BUS_SWINGSPLASH"          — FuntouchOS / ранние OriginOS;
+ *            "vivo.intent.action.NFC_BASEAPP_SWIPE_ACTIVITY"   — новые OriginOS (iQOO Neo 10 и др.,
+ *            обработчик com.vivo.nfcbaseapp/.pay.swipe.activity.NewSwipeActivity).
  *   category = "android.intent.category.DEFAULT"
  *   extra "lb_from" = "2"
  *
@@ -30,6 +32,8 @@ import android.view.WindowManager;
 public class SwipeEntryActivity extends Activity {
 
     public static final String ACTION_VIVO_SWIPE = "vivo.intent.action.NFC_BUS_SWINGSPLASH";
+    /** Новое имя события на новых OriginOS: обработчик живёт в com.vivo.nfcbaseapp. */
+    public static final String ACTION_VIVO_SWIPE_BASEAPP = "vivo.intent.action.NFC_BASEAPP_SWIPE_ACTIVITY";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -2,6 +2,7 @@ package com.vivotomirpay.stub;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -26,8 +27,10 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Главное окно настроек — Material You (Material 3).
@@ -381,10 +384,27 @@ public class MainActivity extends Activity {
         PackageManager pm = getPackageManager();
         Intent testIntent = new Intent(SwipeEntryActivity.ACTION_VIVO_SWIPE);
         testIntent.addCategory(Intent.CATEGORY_DEFAULT);
+        Intent baseappIntent = new Intent(SwipeEntryActivity.ACTION_VIVO_SWIPE_BASEAPP);
+        baseappIntent.addCategory(Intent.CATEGORY_DEFAULT);
 
-        ResolveInfo defaultRi = pm.resolveActivity(testIntent, PackageManager.MATCH_DEFAULT_ONLY);
-        List<ResolveInfo> allHandlers =
-                pm.queryIntentActivities(testIntent, PackageManager.MATCH_DEFAULT_ONLY);
+        // Новые OriginOS (iQOO Neo 10 и др.) посылают NFC_BASEAPP_SWIPE_ACTIVITY,
+        // старые — NFC_BUS_SWINGSPLASH. Дефолтный обработчик ищем по новому
+        // action с откатом к старому.
+        ResolveInfo defaultRi = pm.resolveActivity(baseappIntent, PackageManager.MATCH_DEFAULT_ONLY);
+        if (defaultRi == null) {
+            defaultRi = pm.resolveActivity(testIntent, PackageManager.MATCH_DEFAULT_ONLY);
+        }
+        // Обработчики обоих action, объединённо и без дубликатов.
+        Map<ComponentName, ResolveInfo> handlers = new LinkedHashMap<>();
+        for (Intent intent : new Intent[]{testIntent, baseappIntent}) {
+            for (ResolveInfo ri : pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)) {
+                if (ri.activityInfo != null) {
+                    handlers.put(new ComponentName(
+                            ri.activityInfo.packageName, ri.activityInfo.name), ri);
+                }
+            }
+        }
+        List<ResolveInfo> allHandlers = new ArrayList<>(handlers.values());
 
         currentDefaultSwipePkg = null;
         boolean ourAppIsDefault = false;

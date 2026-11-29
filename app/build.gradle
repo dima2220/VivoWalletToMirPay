@@ -10,8 +10,8 @@ android {
         applicationId "com.vivotomirpay.stub"
         minSdk 25
         targetSdk 35
-        versionCode 205
-        versionName "2.1.4"
+        versionCode 207
+        versionName "2.1.6"
     }
 
     compileOptions {

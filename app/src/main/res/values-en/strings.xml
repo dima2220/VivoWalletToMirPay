@@ -11,7 +11,7 @@
     <string name="status_default_ok">✓ Double power press: this app is set as the default handler</string>
     <string name="status_default_other">⚠ Double power press: currently assigned to %1$s</string>
     <string name="status_default_none">ℹ No default handler yet — trigger the system dialog and pick “Always”</string>
-    <string name="handler_status_registered">Registered NFC_BUS_SWINGSPLASH handlers (%1$d):</string>
+    <string name="handler_status_registered">Registered NFC swipe handlers (NFC_BUS_SWINGSPLASH / NFC_BASEAPP_SWIPE_ACTIVITY): %1$d</string>
 
     <!-- Card: main action -->
     <string name="card_action_title">Double press action</string>

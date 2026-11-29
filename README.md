@@ -7,7 +7,7 @@
 ![APK Size](https://img.shields.io/badge/APK%20Size-~75%20KB-informational)
 ![Languages](https://img.shields.io/badge/Languages-Русский%20%7C%20English-blue)
 
-**Double Power Key** (`com.vivotomirpay.stub`) — лёгкое приложение для смартфонов **Vivo** и **iQOO** (прошивки **OriginOS** и **FuntouchOS**), которое переназначает **двойное нажатие кнопки питания** со стандартного китайского кошелька **Vivo Wallet**(Глобального Access Card) на:
+**Double Power Key** (`com.vivotomirpay.stub`) — лёгкое приложение для смартфонов **Vivo** и **iQOO** (прошивки **OriginOS** и **FuntouchOS**), которое переназначает **двойное нажатие кнопки питания** со стандартного китайского кошелька **Vivo Wallet** на:
 
 - запуск **Mir Pay**, **СБПэй** или **любого установленного приложения**;
 - переключение **фонарика**;
@@ -16,10 +16,12 @@
 - **Circle to Search** (как в MiCTS);
 - **настраиваемое меню действий** — панель, куда можно добавить и действия, и приложения.
 
-Работает **без Root-прав**, **без Shizuku** и **без удаления системных приложений**. Языки: **русский + английский** (следует системной настройке; на Android 13+ язык можно задать отдельно для приложения).
+Работает **без Root-прав**, **без Shizuku** и **без удаления системных приложений**. Интерфейс — **Material You 3** с динамическими цветами обоев (Android 12+), на старых версиях — базовая палитра Material 3. Языки: **русский + английский** (следует системной настройке; на Android 13+ язык можно задать отдельно для приложения).
 ---
 
 ## ✨ Что нового в 2.1.4
+
+- 📱 **Редизайн Material You 3** — карточки, чипы, переключатели, ползунки, диалоги; динамические цвета из обоев на Android 12+ (палитра резолвится из системных ресурсов и подбирается по светлоте — корректно на любых прошивках), статичная палитра M3 на Android 11 и старше; светлая и тёмная темы следуют системе.
 - 🌃 **Отдельное действие на заблокированном экране** — только **фонарик** или **камера** (камера открывается через secure-интент, как по штатному ярлыку локскрина). Настройка **отключается** — и на локскрине выполняется то же действие, что и на разблокированном.
 - 📷 **Действие «Камера»** — системный интент камеры; у большинства камер включён `showWhenLocked`, поэтому съёмка открывается прямо с экрана блокировки, как по штатному ярлыку.
 - 🛡 **Действие «VPN»** — переключает подключение VPN-клиента **в фоне, без открытия приложений**:
@@ -56,7 +58,7 @@ Category: android.intent.category.DEFAULT
 Extras:   lb_from = "2"
 ```
 
-По умолчанию в прошивках OriginOS этот интент обрабатывается системным кошельком `com.vivo.wallet` (`com.vivo.pay.swing.activity.NewSwipeActivity`) или `com.vivo.seclient`.
+По умолчанию в китайских прошивках OriginOS этот интент обрабатывается системным кошельком `com.vivo.wallet` (`com.vivo.pay.swing.activity.NewSwipeActivity`) или `com.vivo.seclient`.
 
 **Double Power Key** объявляет экспортированную Activity [`SwipeEntryActivity`](app/src/main/java/com/vivotomirpay/stub/SwipeEntryActivity.java) с тем же `<intent-filter>` и системными метаданными Vivo в [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml):
 
@@ -77,6 +79,9 @@ Extras:   lb_from = "2"
 - **экран заблокирован, настройка выключена** → выполняется то же действие, что и на разблокированном экране.
 
 Исполнение действий вынесено в общий класс [`ActionRunner`](app/src/main/java/com/vivotomirpay/stub/ActionRunner.java), которым пользуются и перехватчик, и меню действий. Переключение VPN инкапсулировано в [`VpnController`](app/src/main/java/com/vivotomirpay/stub/VpnController.java).
+
+Для 2.1.6 добавлен резервный путь, он работает только при удаленном кошельке виво и способен работать без него.
+vivo.intent.action.NFC_BASEAPP_SWIPE_ACTIVITY - новый путь
 
 ---
 
@@ -111,7 +116,7 @@ double-power-key/
 │   └── src/main/
 │       ├── AndroidManifest.xml                  # Метаданные Vivo + MenuActivity + queries для VPN-клиентов
 │       ├── java/com/vivotomirpay/stub/
-│       │   ├── MainActivity.java               #  настройки, пикер действий, редактор меню
+│       │   ├── MainActivity.java               # Material You 3 настройки, пикер действий, редактор меню
 │       │   ├── SwipeEntryActivity.java          # Перехват двойного нажатия: раздельная логика локскрина
 │       │   ├── ActionRunner.java                # Единый исполнитель действий (torch/camera/CTS/VPN/меню/приложения)
 │       │   ├── MenuActivity.java                # Меню действий: плавный bottom sheet, работает над lockscreen
@@ -120,9 +125,9 @@ double-power-key/
 │       │   ├── VpnController.java               # Happ (happ://toggle) и incy (VOICE_*/TOGGLE) без root
 │       │   ├── PrefsHelper.java                # Настройки: локскрин, вибрация, VPN, меню (JSON)
 │       │   ├── Vibe.java                       # Вибрация: длительность и паттерны
-│       │   └── Ui.java                         
+│       │   └── Ui.java                         # Токены M3 + динамическая палитра Material You (API 31+)
 │       └── res/
-│           ├── drawable/                        # Векторные иконки 
+│           ├── drawable/                        # Векторные иконки (M3)
 │           ├── drawable-anydpi-v26/             # Адаптивная иконка
 │           ├── values/  values-en/              # Русский и английский
 │           └── values/  values-night/           # Светлая и тёмная темы

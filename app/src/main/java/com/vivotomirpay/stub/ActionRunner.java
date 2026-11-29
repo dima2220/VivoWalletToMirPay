@@ -321,7 +321,30 @@ public final class ActionRunner {
         PackageManager pm = context.getPackageManager();
 
         // Если выбран Vivo Wallet — запускаем сразу его NFC-ключ (NewSwipeActivity).
+        // Новые OriginOS (iQOO Neo 10 и др.): обработчик переехал в
+        // com.vivo.nfcbaseapp/com.vivo.pay.swipe.activity.NewSwipeActivity
+        // (action NFC_BASEAPP_SWIPE_ACTIVITY).
         if ("com.vivo.wallet".equals(targetPkg)) {
+            try {
+                Intent walletKeyIntent = new Intent(SwipeEntryActivity.ACTION_VIVO_SWIPE_BASEAPP);
+                walletKeyIntent.addCategory(Intent.CATEGORY_DEFAULT);
+                walletKeyIntent.setComponent(new ComponentName(
+                        "com.vivo.nfcbaseapp",
+                        "com.vivo.pay.swipe.activity.NewSwipeActivity"
+                ));
+                walletKeyIntent.putExtra("lb_from", "2");
+                walletKeyIntent.addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK
+                                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+                );
+                context.startActivity(walletKeyIntent);
+                String ok = context.getString(R.string.log_wallet_ok);
+                PrefsHelper.saveTriggerLog(context, sourceIntent, targetPkg, ok);
+                return ok;
+            } catch (Exception e) {
+                // Не выходим: на старых прошивках пробуем прежний компонент com.vivo.wallet.
+            }
             try {
                 Intent walletKeyIntent = new Intent(SwipeEntryActivity.ACTION_VIVO_SWIPE);
                 walletKeyIntent.addCategory(Intent.CATEGORY_DEFAULT);

@@ -11,7 +11,7 @@
     <string name="status_default_ok">✓ Двойное нажатие питания: эта заглушка назначена обработчиком по умолчанию</string>
     <string name="status_default_other">⚠ Двойное нажатие питания: сейчас выбрано %1$s</string>
     <string name="status_default_none">ℹ Обработчик двойного нажатия ещё не зафиксирован — вызовите системный диалог и выберите «Всегда»</string>
-    <string name="handler_status_registered">Зарегистрированные обработчики NFC_BUS_SWINGSPLASH (%1$d):</string>
+    <string name="handler_status_registered">Зарегистрированные обработчики NFC-свайпа (NFC_BUS_SWINGSPLASH / NFC_BASEAPP_SWIPE_ACTIVITY): %1$d</string>
 
     <!-- Карточка: действие двойного нажатия -->
     <string name="card_action_title">Действие двойного нажатия</string>
