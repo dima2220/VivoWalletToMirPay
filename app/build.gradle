@@ -10,8 +10,8 @@ android {
         applicationId "com.vivotomirpay.stub"
         minSdk 25
         targetSdk 35
-        versionCode 207
-        versionName "2.1.6"
+        versionCode 273
+        versionName "2.5.13"
     }
 
     compileOptions {
@@ -26,10 +26,16 @@ android {
     // самостоятельной установки APK.
     signingConfigs {
         release {
-            // Используем стандартный debug-ключ по умолчанию, лежащий в ~/.android/debug.keystore.
-            // Это самый честный fallback: тот же ключ, что Android Studio использует для debug.
+            // Порядок ключей: 1) VVTM_KEYSTORE из окружения; 2) ПОСТОЯННЫЙ ключ
+            // проекта /home/z/my-project/keystore/debug.keystore — переживает
+            // пересоздание песочницы, поэтому все сборки в этом окружении
+            // подписываются ОДИНАКОВО (обновления ставятся поверх друг друга);
+            // 3) стандартный debug-ключ ~/.android/debug.keystore.
+            def persistentStore = new File("/home/z/my-project/keystore/debug.keystore")
             def defaultStore = new File(System.getProperty("user.home"), ".android/debug.keystore")
-            storeFile file(System.env.VVTM_KEYSTORE ?: defaultStore.absolutePath)
+            storeFile file(System.env.VVTM_KEYSTORE
+                    ?: (persistentStore.exists() ? persistentStore.absolutePath
+                                                 : defaultStore.absolutePath))
             storePassword System.env.VVTM_KEYSTORE_PASSWORD ?: "android"
             keyAlias System.env.VVTM_KEY_ALIAS ?: "androiddebugkey"
             keyPassword System.env.VVTM_KEY_PASSWORD ?: "android"
@@ -53,4 +59,12 @@ dependencies {
     // на Android P+. Без неё reflection на IVoiceInteractionManagerService.showSessionFromSession
     // падает с NoSuchMethodException. Аналогично работает сам MiCTS / VISTrigger.
     implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+
+    // Shizuku API: binder-доступ к shell-привилегиям (запуск ярлыков через
+    // ILauncherApps, shell-команды CTS, фикс ассистента) без root.
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+
+    // Юнит-тесты парсеров (дамп ярлыков, разбор значений действий).
+    testImplementation 'junit:junit:4.13.2'
 }

@@ -21,6 +21,10 @@ import java.util.List;
  *   - "special:torch"            — переключение фонарика;
  *   - "special:camera"           — запуск камеры (работает и с заблокированного экрана);
  *   - "special:circle_to_search" — Circle to Search через VoiceInteractionService (как MiCTS);
+ *   - "special:cts_shizuku"      — Circle to Search через Shizuku (cmd voiceinteraction show / am ASSIST);
+ *   - "special:cts_lens"         — Circle to Search через скриншот → Lens (Shizuku: screencap + SEND);
+ *   - "special:gemini"           — плавающий оверлей Gemini (сессия ассистента, invocation_type=6);
+ *   - "special:shortcut:пакет>>>id>>>activity" — запуск ярлыка приложения через Shizuku;
  *   - "special:vpn"              — переключение VPN Happ / incy (см. VpnController);
  *   - "special:menu"             — открытие настраиваемого меню действий (MenuActivity);
  *   - "app:<packageName>" или "<packageName>" — запуск установленного приложения.
@@ -84,6 +88,19 @@ public final class ActionRunner {
             case PrefsHelper.SPECIAL_CIRCLE_TO_SEARCH:
                 return triggerCircleToSearch(context, sourceIntent, id);
 
+            case PrefsHelper.SPECIAL_CTS_SHIZUKU:
+                // Старый рабочий путь Circle to Search (VoiceInteractionService,
+                // механика MiCTS): вариант через Shizuku на части прошивок не
+                // срабатывает, поэтому сохранённое шизуку-значение выполняем
+                // проверенным старым способом.
+                return triggerCircleToSearch(context, sourceIntent, id);
+
+            case PrefsHelper.SPECIAL_CTS_LENS:
+                return triggerCtsLens(context, sourceIntent, id);
+
+            case PrefsHelper.SPECIAL_GEMINI:
+                return triggerGemini(context, sourceIntent, id);
+
             case PrefsHelper.SPECIAL_VPN:
                 String clientSetting = PrefsHelper.getVpnClient(context);
                 String vpnResult = VpnController.controlVpn(context, clientSetting, "toggle");
@@ -107,6 +124,10 @@ public final class ActionRunner {
                 }
 
             default:
+                if (id.startsWith(PrefsHelper.SPECIAL_SHORTCUT_PREFIX)) {
+                    return ShortcutAction.run(context, sourceIntent, id,
+                            PrefsHelper.shortcutPartsOf(id));
+                }
                 String unknown = context.getString(R.string.log_unknown_special, id);
                 PrefsHelper.saveTriggerLog(context, sourceIntent, id, unknown);
                 return unknown;
@@ -301,6 +322,140 @@ public final class ActionRunner {
         } catch (Exception ignored) {
         }
         return pkg;
+    }
+
+    // ------------------------------------------------------------------
+    // Circle to Search / Gemini — вариации через Shizuku и оверлей
+    // ------------------------------------------------------------------
+
+    /**
+     * Вариация 2: Circle to Search через Shizuku (shell-привилегии). Цепочка:
+     *   1) `cmd voiceinteraction show` — штатная shell-команда сессии ассистента
+     *      (есть не на всех прошивках; часть печатает usage и возвращает 0);
+     *   2) `am start -a android.intent.action.ASSIST` — ассистент открывает
+     *      сессию/оверлей поиска (shell имеет START_ANY_ACTIVITY);
+     *   3) `am start -a android.intent.action.VOICE_COMMAND` — последний резерв.
+     * Успех каждой ступени проверяется по выводу, а не только по коду выхода.
+     * Требует запущенного Shizuku и выданного доступа — без них честное сообщение.
+     */
+    private static String triggerCircleToSearchShizuku(Context context, Intent sourceIntent, String id) {
+        if (!ShizukuHelper.isUsable()) {
+            String msg = context.getString(R.string.log_cts_shizuku_no_access);
+            PrefsHelper.saveTriggerLog(context, sourceIntent, id, msg);
+            return msg;
+        }
+        String started = context.getString(R.string.log_cts_shizuku_started);
+        PrefsHelper.saveTriggerLog(context, sourceIntent, id, started);
+        final Context app = context.getApplicationContext();
+        new Thread(() -> {
+            try {
+                ShizukuHelper.ShellResult r =
+                        ShizukuHelper.runShell("cmd voiceinteraction show");
+                String status;
+                if (r.ok() && !suspiciousOutput(r.stdOut, r.stdErr)) {
+                    status = app.getString(R.string.log_cts_shizuku_ok);
+                } else {
+                    ShizukuHelper.ShellResult assist =
+                            ShizukuHelper.runShell("am start -a android.intent.action.ASSIST --user 0");
+                    if (assist.ok() && assist.stdOut.contains("Starting:")) {
+                        status = app.getString(R.string.log_cts_shizuku_fallback_ok);
+                    } else {
+                        ShizukuHelper.ShellResult vc = ShizukuHelper.runShell(
+                                "am start -a android.intent.action.VOICE_COMMAND --user 0");
+                        if (vc.ok() && vc.stdOut.contains("Starting:")) {
+                            status = app.getString(R.string.log_cts_shizuku_fallback_ok2);
+                        } else {
+                            String reason = !assist.stdErr.isEmpty()
+                                    ? assist.errorText() : vc.errorText();
+                            status = app.getString(R.string.log_cts_shizuku_failed, reason);
+                        }
+                    }
+                }
+                PrefsHelper.saveTriggerLog(app, sourceIntent, id, status);
+            } catch (Throwable t) {
+                // Необработанное исключение в потоке убивает весь процесс.
+                PrefsHelper.saveTriggerLog(app, sourceIntent, id,
+                        app.getString(R.string.log_cts_error, safeMsg(t)));
+            }
+        }, "cts-shizuku").start();
+        return started;
+    }
+
+    /** exit 0 ещё не успех: прошивки печатают usage/Error при нерабочей команде. */
+    private static boolean suspiciousOutput(String stdOut, String stdErr) {
+        String s = (stdOut + " " + stdErr).toLowerCase(java.util.Locale.ROOT);
+        return s.contains("unknown") || s.contains("usage") || s.contains("error")
+                || s.contains("exception") || s.contains("not found")
+                || s.contains("failed") || s.contains("no commands");
+    }
+
+    /**
+     * Вариация 3: «скриншот → Lens» — снимок экрана уходит напрямую в Lens
+     * (приложение Google), fallback — приложение Gemini. Сама работа в
+     * LensShotAction; здесь запись в журнал.
+     *
+     * ВАЖНО 1 (контекст): в поток передаётся исходный контекст (обычно это
+     * прозрачная SwipeEntryActivity, которая ждет завершения действия, или
+     * видимая MenuActivity) — с контекста АКТИВНОСТИ startActivity разрешен.
+     * С application-контекста после закрытия активности запуск Lens блокирует
+     * система (ограничение запуска активностей из фона, Android 10+ и
+     * особенно OriginOS) — именно поэтому «из фона» не срабатывало.
+     *
+     * ВАЖНО 2 (без отдельного потока): метод выполняется СИНХРОННО на потоке
+     * вызывающего действия (SwipeEntryActivity уже гоняет действия в фоне,
+     * MenuActivity — тоже). Раньше здесь заводился ещё один поток, метод
+     * возвращался мгновенно, прозрачная активность закрывалась, приложение
+     * уходило в фон — и startActivity из отложенного потока молча блокировался
+     * системой (Background Activity Launch). Теперь снимок отправляется ДО
+     * возврата из метода, пока активность ещё жива — Lens открывается и при
+     * срабатывании «из других приложений».
+     */
+    private static String triggerCtsLens(Context context, Intent sourceIntent, String id) {
+        if (!ShizukuHelper.isUsable()) {
+            String msg = context.getString(R.string.log_cts_shizuku_no_access);
+            PrefsHelper.saveTriggerLog(context, sourceIntent, id, msg);
+            return msg;
+        }
+        PrefsHelper.saveTriggerLog(context, sourceIntent, id,
+                context.getString(R.string.log_lens_started));
+        final String selfPkg = context.getPackageName();
+        try {
+            String status = LensShotAction.run(context, selfPkg);
+            PrefsHelper.saveTriggerLog(context, sourceIntent, id, status);
+            return status;
+        } catch (Throwable t) {
+            String msg = context.getString(R.string.log_lens_fail, safeMsg(t));
+            PrefsHelper.saveTriggerLog(context, sourceIntent, id, msg);
+            return msg;
+        }
+    }
+
+    /**
+     * Плавающий оверлей Gemini — сессия ассистента с invocation_type=6
+     * (как при удержании кнопки питания), механика из публичного рецепта для
+     * OriginOS. Работает, когда ассистент — приложение Google/Gemini.
+     */
+    private static String triggerGemini(Context context, Intent sourceIntent, String id) {
+        boolean locked = false;
+        try {
+            Object km = context.getSystemService(Context.KEYGUARD_SERVICE);
+            if (km instanceof android.app.KeyguardManager) {
+                locked = ((android.app.KeyguardManager) km).isKeyguardLocked();
+            }
+        } catch (Throwable ignored) {
+        }
+        Boolean ok = AssistInvoker.geminiOverlay(locked);
+        String status;
+        if (ok == null) {
+            status = context.getString(R.string.log_gemini_no_service);
+        } else {
+            String assistant = getCurrentDefaultAssistant(context);
+            status = ok
+                    ? context.getString(R.string.log_gemini_ok)
+                    : context.getString(R.string.log_gemini_false, assistant);
+        }
+        PrefsHelper.saveTriggerLog(context, sourceIntent, id, status);
+        return status;
     }
 
     // ------------------------------------------------------------------

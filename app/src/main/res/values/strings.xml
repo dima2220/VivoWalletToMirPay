@@ -31,6 +31,19 @@
     <string name="preset_cts">Circle to Search</string>
     <string name="preset_menu">Меню</string>
 
+    <!-- Hero-карточка -->
+    <string name="hero_label">Двойное нажатие питания</string>
+    <string name="btn_run_now">Запустить сейчас</string>
+
+    <!-- Подписи действий в hero-карточке -->
+    <string name="subtitle_torch">Переключает фонарик</string>
+    <string name="subtitle_camera">Открывает камеру</string>
+    <string name="subtitle_vpn">Переключает VPN-подключение</string>
+    <string name="subtitle_menu">Открывает панель действий</string>
+    <string name="subtitle_cts">Сессия ассистента, как в MiCTS</string>
+    <string name="subtitle_cts_lens">Скриншот уходит в Lens</string>
+    <string name="subtitle_gemini">Плавающий оверлей Gemini</string>
+
     <!-- Имена спец-действий -->
     <string name="name_torch">Фонарик</string>
     <string name="name_camera">Камера</string>
@@ -71,6 +84,7 @@
     <!-- Меню действий -->
     <string name="card_menu_title">Меню действий</string>
     <string name="menu_desc">Если действием выбрано «Меню действий», двойное нажатие открывает настраиваемую панель: в неё можно добавить и действия (фонарик, камера, VPN…), и любые приложения. Меню работает и на заблокированном экране.</string>
+    <string name="menu_summary_fmt">Пунктов в меню: %1$d</string>
     <string name="btn_menu_preview">Показать меню</string>
     <string name="btn_menu_edit">Настроить меню</string>
     <string name="menu_title">Меню действий</string>
@@ -161,4 +175,130 @@
     <string name="log_app_ok">Запущено: %1$s</string>
     <string name="log_app_error">Ошибка запуска: %1$s</string>
     <string name="log_app_not_found">Приложение не найдено или не запускается: %1$s</string>
+    <string name="log_cts_shizuku_fallback_ok2">Circle to Search (Shizuku): открыт интент VOICE_COMMAND (резервный путь)</string>
+    <string name="crash_notice">⚠ Приложение падало — вот причина (нажмите, чтобы скрыть):</string>
+    <string name="emergency_title">Интерфейс не запустился — безопасный режим</string>
+    <string name="emergency_hint">Ниже — техническая причина ошибки. Пришлите скриншот этого экрана разработчику. Текст также сохранён в файл Android/data/com.vivotomirpay.stub/files/crash_last.txt (открывается файловым менеджером).</string>
+    <string name="tab_error_fmt">⚠ Вкладка не построилась: %1$s</string>
+
+    <!-- Вкладки -->
+    <string name="tab_actions">Действия</string>
+    <string name="tab_settings">Настройки</string>
+
+    <!-- Shizuku (вкладка «Сервисы») -->
+    <string name="card_shizuku_title">Shizuku</string>
+    <string name="shizuku_hint">Shizuku даёт приложению права shell (ADB) без root: запуск ярлыков приложений, Circle to Search через команды системы, «починить ассистента». Установите Shizuku, запустите его сервер (ADB / wireless debugging) и выдайте доступ кнопкой ниже.</string>
+    <string name="shizuku_status_not_installed">Shizuku: приложение не установлено</string>
+    <string name="shizuku_status_not_running">Shizuku: сервер не запущен — откройте приложение Shizuku и запустите его</string>
+    <string name="shizuku_status_not_granted">Shizuku: сервер работает, доступ не выдан — нажмите «Выдать доступ»</string>
+    <string name="shizuku_status_ready">Shizuku: готов — ярлыки и shell-команды работают</string>
+    <string name="btn_shizuku_open">Открыть Shizuku</string>
+    <string name="btn_shizuku_grant">Выдать доступ</string>
+    <string name="btn_shizuku_fix">Починить ассистента (Shizuku)</string>
+    <string name="shizuku_fix_hint">Прописывает приложение Google ассистентом системы (assistant, voice_interaction_service, assist_structure_enabled), даже если прошивка не даёт выбрать его в настройках. Нужен запущенный Shizuku с выданным доступом.</string>
+    <string name="shizuku_need_access">Сначала запустите Shizuku и выдайте доступ</string>
+    <string name="shizuku_fix_started">Починяю ассистента через Shizuku…</string>
+    <string name="shizuku_fix_ok">Готово: ассистент прописан. Проверьте статус выше.</string>
+    <string name="shizuku_fix_fail">Не получилось — смотрите журнал на вкладке «Главное»</string>
+
+    <!-- Новые действия -->
+    <string name="name_cts_shizuku">Circle to Search (Shizuku)</string>
+    <string name="name_gemini">Gemini (оверлей)</string>
+    <string name="name_cts_lens">Circle to Search (скриншот → Lens)</string>
+    <string name="name_shortcut_fmt">Ярлык: %1$s</string>
+    <string name="shortcut_picker_entry">Ярлык приложения</string>
+
+    <!-- Диалог ярлыков -->
+    <string name="shortcut_dialog_title">Ярлык какого приложения?</string>
+    <string name="shortcut_loading">Получаю ярлыки через Shizuku…</string>
+    <string name="shortcut_open_app_item">Приложение целиком (без ярлыка)</string>
+    <string name="shortcut_list_empty">У приложения нет ярлыков — выберите «Приложение целиком».</string>
+    <string name="shortcut_list_no_shizuku">Shizuku недоступен: можно выбрать только запуск приложения целиком. Запустите Shizuku и выдайте доступ, чтобы выбирать конкретные ярлыки.</string>
+    <string name="btn_grant_shizuku">Выдать доступ Shizuku</string>
+
+    <!-- Платёжные ярлыки в выборе действия -->
+    <string name="picker_section_payments">Платёжные ярлыки</string>
+    <string name="picker_payments_hint">Ярлык запускает приложение — оплату подтверждаете поднесением телефона к терминалу. Двойное нажатие откроет его мгновенно.</string>
+    <string name="pay_preset_mirpay">Мир Пэй</string>
+    <string name="pay_preset_sbpay">СБПэй</string>
+    <string name="pay_preset_banka">Банка</string>
+    <string name="pay_preset_vivowallet">Vivo Wallet</string>
+    <string name="pay_preset_sber">СберБанк (СберПэй)</string>
+    <string name="pay_preset_tbank">Т-Банк (Т-Пэй)</string>
+
+    <!-- Журнал: CTS через Shizuku -->
+    <string name="log_cts_shizuku_no_access">Circle to Search (Shizuku): нет доступа — запустите Shizuku и выдайте доступ (вкладка «Сервисы»)</string>
+    <string name="log_cts_shizuku_started">Circle to Search (Shizuku): выполняю команду системы…</string>
+    <string name="log_cts_shizuku_ok">Circle to Search (Shizuku): cmd voiceinteraction show выполнено</string>
+    <string name="log_cts_shizuku_fallback_ok">Circle to Search (Shizuku): основная команда недоступна, открыт интент ASSIST</string>
+    <string name="log_cts_shizuku_failed">Circle to Search (Shizuku) не сработал: %1$s</string>
+
+    <!-- Журнал: скриншот → Lens -->
+    <string name="log_lens_started">CTS (скриншот → Lens): снимаю экран…</string>
+    <string name="log_lens_ok">CTS (скриншот → Lens): снимок отправлен в Lens/Gemini</string>
+    <string name="log_lens_ok_bard">CTS (скриншот → Lens): снимок отправлен в Gemini (Lens недоступен)</string>
+    <string name="log_lens_fail">CTS (скриншот → Lens) не сработал: %1$s</string>
+    <string name="log_lens_no_target">CTS (скриншот → Lens): не удалось открыть ни Lens, ни Gemini: %1$s</string>
+
+    <!-- Журнал: Gemini-оверлей и интенты ассистента -->
+    <string name="log_gemini_ok">Gemini: плавающий оверлей открыт (сессия ассистента, invocation_type=6)</string>
+    <string name="log_gemini_false">Gemini: система не открыла сессию — назначьте ассистентом Google (вкладка «Сервисы»), текущий: %1$s</string>
+    <string name="log_gemini_no_service">Gemini: сервис voiceinteraction недоступен</string>
+    <string name="log_intent_ok">Интент ассистента: открыт плавающий оверлей Gemini</string>
+
+    <!-- Журнал: ярлыки приложений -->
+    <string name="log_shortcut_bad_id">Ярлык: повреждённое действие — выберите ярлык заново</string>
+    <string name="log_shortcut_ok">Ярлык запущен через Shizuku: %1$s</string>
+    <string name="log_shortcut_no_shizuku">Ярлык не запущен: Shizuku не подключён или доступ не выдан. Подключите Shizuku и выдайте доступ на вкладке «Сервисы»</string>
+    <string name="log_shortcut_pi_ok">Ярлык %1$s запущен системным способом: %2$s. Интент и extra собраны системой — как у штатного ярлыка на рабочем столе</string>
+    <string name="log_shortcut_verified_ok">Ярлык %1$s запущен (%2$s) и запуск подтверждён — на экране: %3$s</string>
+    <string name="log_shortcut_how_start">системный startShortcut (ILauncherApps, shell)</string>
+    <string name="log_shortcut_how_pi">системный PendingIntent ярлыка (ILauncherApps.getShortcutIntent, shell)</string>
+    <string name="log_shortcut_how_pi_send">системный PendingIntent ярлыка, отправленный из процесса shell (UserService, uid 2000)</string>
+    <string name="log_shortcut_how_binder">ILauncherApps.getShortcutIntent через binder Shizuku (callingPackage=com.android.shell)</string>
+    <string name="log_shortcut_fallback">Ярлык не запущен ни одним способом. UserService: %1$s. Binder: %2$s. Пересборка: %3$s. am start: %4$s</string>
+    <string name="log_shortcut_rebuilt_ok">Ярлык %1$s запущен пересобранным интентом из процесса shell — полная копия системного интента ярлыка (действие, данные, флаги и extra с типами, включая вложенные); подтверждено, на экране: %2$s</string>
+    <string name="log_shortcut_am_ok">Ярлык открыт через am start (Shizuku): %1$s</string>
+    <string name="log_shortcut_live">данные ярлыка перечитаны живьём при запуске</string>
+    <string name="log_shortcut_saved">использованы данные, сохранённые при выборе</string>
+    <string name="log_shortcut_direct_ok">Ярлык открыт напрямую (активность %1$s), без Shizuku</string>
+    <string name="log_shortcut_id_changed">Сохранённый ярлык изменил id — запускаю актуальный по подписи: %1$s</string>
+    <string name="log_shortcut_state_disabled">Ярлык отключён приложением (%1$s) — откройте приложение и выберите ярлык заново</string>
+    <string name="log_shortcut_state_disabled_noreason">Ярлык отключён приложением — откройте приложение и выберите ярлык заново</string>
+    <string name="log_shortcut_state_no_dynamic">Динамический/манифестный ярлык больше не существует (в системе: [%1$s]) — приложение его удалило или ещё не опубликовало; откройте приложение и выберите ярлык заново</string>
+    <string name="log_shortcut_state_missing">Ярлыка нет в системе — приложение удалило его или ещё не опубликовало; откройте приложение и выберите ярлык заново</string>
+
+    <!-- Диагностика ярлыка: пошаговый отчёт запуска -->
+    <string name="btn_shortcut_diag">Диагностика ярлыка</string>
+    <string name="btn_shortcut_diag_hint">Запускает назначенный ярлык и показывает пошаговый отчёт: состояние Shizuku, привязку UserService, состояние ярлыка в системе и результат каждого способа запуска с временем</string>
+    <string name="diag_title">Диагностика запуска ярлыка</string>
+    <string name="diag_no_shortcut">Ярлык не назначен. Выберите ярлык приложения в «Действие двойного нажатия» или добавьте его в меню действий — тогда кнопка покажет пошаговый отчёт запуска.</string>
+    <string name="diag_running">Запускаю ярлык для диагностики…</string>
+    <string name="diag_shizuku_off">Shizuku: НЕдоступен (сервер не запущен или доступ не выдан)</string>
+    <string name="diag_shizuku_on">Shizuku: доступен (%1$s)</string>
+    <string name="diag_bind">UserService (наш код в процессе shell): %1$s (%2$s мс)</string>
+    <string name="diag_state">Ярлык в системе: %1$s (пусто «—» — ярлык не найден в дампе)</string>
+    <string name="diag_ok_short">OK</string>
+    <string name="diag_a_start">2. Системный startShortcut: %1$s (%2$s мс)</string>
+    <string name="diag_a_pisend">3. PendingIntent, отправленный из shell: %1$s (%2$s мс)</string>
+    <string name="diag_a_pisend_short">PendingIntent из shell</string>
+    <string name="diag_a_piapp">1. PendingIntent из приложения (DuoPress): %1$s (%2$s мс)</string>
+    <string name="diag_a_piapp_short">PendingIntent из приложения</string>
+    <string name="diag_a_bstart">4. startShortcut через binder Shizuku: %1$s (%2$s мс)</string>
+    <string name="diag_a_bstart_short">startShortcut через binder</string>
+    <string name="diag_a_bpi">5. PendingIntent через binder Shizuku: %1$s (%2$s мс)</string>
+    <string name="diag_a_bpi_short">PendingIntent через binder</string>
+    <string name="diag_a_rebuilt">6. Пересобранный интент из shell: %1$s (%2$s мс)</string>
+    <string name="diag_a_rebuilt_short">Пересобранный интент</string>
+    <string name="diag_a_am">7. am start (shell): %1$s</string>
+    <string name="diag_a_direct">8. Прямая активность (экспортированная)</string>
+    <string name="diag_budget_skip">Бюджет времени каскада исчерпан — пропущено: %1$s</string>
+    <string name="diag_final">Итог: %1$s</string>
+
+    <!-- О программе -->
+    <string name="about_title">О программе</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_body">Перехват двойного нажатия кнопки питания на Vivo/OriginOS: платёжное приложение, фонарик, камера, Circle to Search в разных вариациях, оверлей Gemini, VPN, настраиваемое меню и ярлыки приложений через Shizuku. Интерфейс — две вкладки: «Действия» и «Настройки».</string>
+    <string name="about_github_btn">Открыть проект на GitHub</string>
+    <string name="about_license">Лицензия MIT. Приложение не связано с Vivo — использует только публичные метаданные NFC-обработчика.</string>
 </resources>

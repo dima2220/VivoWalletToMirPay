@@ -54,6 +54,14 @@ public class PrefsHelper {
     public static final String SPECIAL_CIRCLE_TO_SEARCH = "special:circle_to_search";
     public static final String SPECIAL_VPN = "special:vpn";
     public static final String SPECIAL_MENU = "special:menu";
+    /** Circle to Search через Shizuku (shell: cmd voiceinteraction show / am ASSIST). */
+    public static final String SPECIAL_CTS_SHIZUKU = "special:cts_shizuku";
+    /** Плавающий оверлей Gemini (сессия ассистента, invocation_type=6). */
+    public static final String SPECIAL_GEMINI = "special:gemini";
+    /** Circle to Search через скриншот → Lens (Shizuku: screencap + SEND). */
+    public static final String SPECIAL_CTS_LENS = "special:cts_lens";
+    /** Префикс действия-ярлыка приложения: special:shortcut:пакет>>>идентификатор>>>activity. */
+    public static final String SPECIAL_SHORTCUT_PREFIX = "special:shortcut:";
 
     /** Префикс id пункта меню-приложения: "app:<packageName>". */
     public static final String APP_PREFIX = "app:";
@@ -200,6 +208,27 @@ public class PrefsHelper {
         return null;
     }
 
+    /**
+     * Разбор действия-ярлыка "special:shortcut:пакет>>>идентификатор
+     * >>>компонент>>>действие>>>данные>>>подпись>>>extra" (хвостовые части —
+     * по мере наличия, «-» = отсутствует). Разделитель «>>>» — потому что в
+     * идентификаторах ярлыков бывает любой символ, включая двоеточие.
+     * Лимит 7 частей: extra — последняя часть и может содержать «>>>» внутри
+     * своих значений. Возвращает массив всех частей (минимум {пакет, id}).
+     */
+    public static String[] shortcutPartsOf(String id) {
+        if (id == null || !id.startsWith(SPECIAL_SHORTCUT_PREFIX)) return null;
+        String rest = id.substring(SPECIAL_SHORTCUT_PREFIX.length());
+        String[] parts = rest.split(">>>", 7);
+        if (parts.length < 2 || parts[0].trim().isEmpty() || parts[1].trim().isEmpty()) {
+            return null;
+        }
+        for (int i = 0; i < parts.length; i++) {
+            parts[i] = parts[i].trim();
+        }
+        return parts;
+    }
+
     /** Элементы меню — JSON-массив строк: "special:*" или "app:<packageName>". */
     public static String getMenuItemsJson(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -263,6 +292,16 @@ public class PrefsHelper {
         prefs.edit().remove(KEY_LAST_TRIGGER).apply();
     }
 
+    /** versionName установленного пакета, «?» при любом сбое. */
+    private static String appVersion(Context context) {
+        try {
+            return context.getPackageManager()
+                    .getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "?";
+        }
+    }
+
     public static void saveTriggerLog(Context context, android.content.Intent intent,
                                       String launchedTarget, String status) {
         try {
@@ -270,6 +309,9 @@ public class PrefsHelper {
                     new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault());
             StringBuilder sb = new StringBuilder();
             sb.append("Time: ").append(sdf.format(new java.util.Date())).append("\n");
+            // Версия в каждой записи журнала: по скриншоту сразу видно,
+            // установлена ли сборка с исправленным механизмом запуска.
+            sb.append("Version: ").append(appVersion(context)).append("\n");
             if (intent != null) {
                 sb.append("Action: ").append(safe(intent.getAction(), LOG_MAX_EXTRA_VALUE)).append("\n");
                 android.os.Bundle extras = intent.getExtras();

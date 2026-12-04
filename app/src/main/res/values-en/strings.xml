@@ -31,6 +31,19 @@
     <string name="preset_cts">Circle to Search</string>
     <string name="preset_menu">Menu</string>
 
+    <!-- Hero card -->
+    <string name="hero_label">Double power press</string>
+    <string name="btn_run_now">Run now</string>
+
+    <!-- Hero card subtitles -->
+    <string name="subtitle_torch">Toggles the flashlight</string>
+    <string name="subtitle_camera">Opens the camera</string>
+    <string name="subtitle_vpn">Toggles the VPN connection</string>
+    <string name="subtitle_menu">Opens the action panel</string>
+    <string name="subtitle_cts">Assistant session, like MiCTS</string>
+    <string name="subtitle_cts_lens">A screenshot goes to Lens</string>
+    <string name="subtitle_gemini">Floating Gemini overlay</string>
+
     <!-- Special action names -->
     <string name="name_torch">Flashlight</string>
     <string name="name_camera">Camera</string>
@@ -71,6 +84,7 @@
     <!-- Action menu -->
     <string name="card_menu_title">Action menu</string>
     <string name="menu_desc">If the double press action is set to “Action menu”, the press opens a customizable panel: add both actions (flashlight, camera, VPN…) and any apps. The menu works above the lock screen too.</string>
+    <string name="menu_summary_fmt">Items in the menu: %1$d</string>
     <string name="btn_menu_preview">Preview menu</string>
     <string name="btn_menu_edit">Edit menu</string>
     <string name="menu_title">Action menu</string>
@@ -161,4 +175,130 @@
     <string name="log_app_ok">Launched: %1$s</string>
     <string name="log_app_error">Launch error: %1$s</string>
     <string name="log_app_not_found">App not found or not launchable: %1$s</string>
+    <string name="log_cts_shizuku_fallback_ok2">Circle to Search (Shizuku): opened the VOICE_COMMAND intent (backup path)</string>
+    <string name="crash_notice">⚠ The app crashed — here is the reason (tap to dismiss):</string>
+    <string name="emergency_title">UI failed to start — safe mode</string>
+    <string name="emergency_hint">Below is the technical reason. Please send a screenshot of this screen to the developer. The text is also saved to Android/data/com.vivotomirpay.stub/files/crash_last.txt (readable with a file manager).</string>
+    <string name="tab_error_fmt">⚠ Tab failed to build: %1$s</string>
+
+    <!-- Tabs -->
+    <string name="tab_actions">Actions</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Shizuku (Services tab) -->
+    <string name="card_shizuku_title">Shizuku</string>
+    <string name="shizuku_hint">Shizuku grants this app shell (ADB) privileges without root: launching app shortcuts, Circle to Search via system commands, and the assistant fixer. Install Shizuku, start its server (ADB / wireless debugging) and grant access below.</string>
+    <string name="shizuku_status_not_installed">Shizuku: app not installed</string>
+    <string name="shizuku_status_not_running">Shizuku: server not running — open the Shizuku app and start it</string>
+    <string name="shizuku_status_not_granted">Shizuku: server running, access not granted — tap “Grant access”</string>
+    <string name="shizuku_status_ready">Shizuku: ready — shortcuts and shell commands work</string>
+    <string name="btn_shizuku_open">Open Shizuku</string>
+    <string name="btn_shizuku_grant">Grant access</string>
+    <string name="btn_shizuku_fix">Fix assistant (Shizuku)</string>
+    <string name="shizuku_fix_hint">Writes the Google app as the system assistant (assistant, voice_interaction_service, assist_structure_enabled), even when the firmware does not allow picking it. Needs a running Shizuku with granted access.</string>
+    <string name="shizuku_need_access">Start Shizuku and grant access first</string>
+    <string name="shizuku_fix_started">Fixing the assistant via Shizuku…</string>
+    <string name="shizuku_fix_ok">Done: assistant written. Check the status above.</string>
+    <string name="shizuku_fix_fail">Failed — see the log on the Actions tab</string>
+
+    <!-- New actions -->
+    <string name="name_cts_shizuku">Circle to Search (Shizuku)</string>
+    <string name="name_gemini">Gemini (overlay)</string>
+    <string name="name_cts_lens">Circle to Search (screenshot → Lens)</string>
+    <string name="name_shortcut_fmt">Shortcut: %1$s</string>
+    <string name="shortcut_picker_entry">App shortcut</string>
+
+    <!-- Shortcut dialog -->
+    <string name="shortcut_dialog_title">Which app shortcut?</string>
+    <string name="shortcut_loading">Fetching shortcuts via Shizuku…</string>
+    <string name="shortcut_open_app_item">Whole app (no shortcut)</string>
+    <string name="shortcut_list_empty">The app has no shortcuts — pick “Whole app”.</string>
+    <string name="shortcut_list_no_shizuku">Shizuku is unavailable: only launching the whole app is possible. Start Shizuku and grant access to pick specific shortcuts.</string>
+    <string name="btn_grant_shizuku">Grant Shizuku access</string>
+
+    <!-- Payment shortcuts in the action picker -->
+    <string name="picker_section_payments">Payment shortcuts</string>
+    <string name="picker_payments_hint">The shortcut launches the app — confirm payment by tapping the phone to the terminal. Double-press opens it instantly.</string>
+    <string name="pay_preset_mirpay">Mir Pay</string>
+    <string name="pay_preset_sbpay">SBPay</string>
+    <string name="pay_preset_banka">Banka</string>
+    <string name="pay_preset_vivowallet">Vivo Wallet</string>
+    <string name="pay_preset_sber">SberBank (SberPay)</string>
+    <string name="pay_preset_tbank">T-Bank (T-Pay)</string>
+
+    <!-- Log: CTS via Shizuku -->
+    <string name="log_cts_shizuku_no_access">Circle to Search (Shizuku): no access — start Shizuku and grant it (Services tab)</string>
+    <string name="log_cts_shizuku_started">Circle to Search (Shizuku): running the system command…</string>
+    <string name="log_cts_shizuku_ok">Circle to Search (Shizuku): cmd voiceinteraction show executed</string>
+    <string name="log_cts_shizuku_fallback_ok">Circle to Search (Shizuku): main command unavailable, opened the ASSIST intent</string>
+    <string name="log_cts_shizuku_failed">Circle to Search (Shizuku) failed: %1$s</string>
+
+    <!-- Log: screenshot → Lens -->
+    <string name="log_lens_started">CTS (screenshot → Lens): capturing the screen…</string>
+    <string name="log_lens_ok">CTS (screenshot → Lens): the shot was sent to Lens/Gemini</string>
+    <string name="log_lens_ok_bard">CTS (screenshot → Lens): the shot was sent to Gemini (Lens unavailable)</string>
+    <string name="log_lens_fail">CTS (screenshot → Lens) failed: %1$s</string>
+    <string name="log_lens_no_target">CTS (screenshot → Lens): could not open Lens or Gemini: %1$s</string>
+
+    <!-- Log: Gemini overlay and assistant intents -->
+    <string name="log_gemini_ok">Gemini: floating overlay opened (assistant session, invocation_type=6)</string>
+    <string name="log_gemini_false">Gemini: the system did not open the session — set Google as the assistant (Services tab), current: %1$s</string>
+    <string name="log_gemini_no_service">Gemini: voiceinteraction service unavailable</string>
+    <string name="log_intent_ok">Assistant intent: Gemini floating overlay opened</string>
+
+    <!-- Log: app shortcuts -->
+    <string name="log_shortcut_bad_id">Shortcut: broken action — pick the shortcut again</string>
+    <string name="log_shortcut_ok">Shortcut launched via Shizuku: %1$s</string>
+    <string name="log_shortcut_no_shizuku">Shortcut not launched: Shizuku is not connected or access is not granted. Connect Shizuku and grant access (Settings tab)</string>
+    <string name="log_shortcut_pi_ok">Shortcut %1$s launched by the system: %2$s. Intent and extras were assembled by the system — exactly like a home-screen shortcut</string>
+    <string name="log_shortcut_verified_ok">Shortcut %1$s launched (%2$s) and the launch is confirmed — on screen: %3$s</string>
+    <string name="log_shortcut_how_start">system startShortcut (ILauncherApps, shell)</string>
+    <string name="log_shortcut_how_pi">system shortcut PendingIntent (ILauncherApps.getShortcutIntent, shell)</string>
+    <string name="log_shortcut_how_pi_send">system shortcut PendingIntent sent from the shell process (UserService, uid 2000)</string>
+    <string name="log_shortcut_how_binder">ILauncherApps.getShortcutIntent via the Shizuku binder (callingPackage=com.android.shell)</string>
+    <string name="log_shortcut_fallback">Shortcut not launched by any method. UserService: %1$s. Binder: %2$s. Rebuilt: %3$s. am start: %4$s</string>
+    <string name="log_shortcut_rebuilt_ok">Shortcut %1$s launched with a rebuilt intent from the shell process — full copy of the system shortcut intent (action, data, flags and typed extras, including nested ones); confirmed, on screen: %2$s</string>
+    <string name="log_shortcut_am_ok">Shortcut opened via am start (Shizuku): %1$s</string>
+    <string name="log_shortcut_live">shortcut data re-read live at launch time</string>
+    <string name="log_shortcut_saved">data saved at pick time was used</string>
+    <string name="log_shortcut_direct_ok">Shortcut opened directly (activity %1$s), without Shizuku</string>
+    <string name="log_shortcut_id_changed">The saved shortcut changed its id — launching the current one matched by label: %1$s</string>
+    <string name="log_shortcut_state_disabled">The shortcut was disabled by the app (%1$s) — open the app and pick the shortcut again</string>
+    <string name="log_shortcut_state_disabled_noreason">The shortcut was disabled by the app — open the app and pick the shortcut again</string>
+    <string name="log_shortcut_state_no_dynamic">The dynamic/manifest shortcut no longer exists (system: [%1$s]) — the app removed it or has not published it yet; open the app and pick the shortcut again</string>
+    <string name="log_shortcut_state_missing">The shortcut is not in the system — the app removed it or has not published it yet; open the app and pick the shortcut again</string>
+
+    <!-- Shortcut diagnostics: step-by-step launch report -->
+    <string name="btn_shortcut_diag">Shortcut diagnostics</string>
+    <string name="btn_shortcut_diag_hint">Launches the assigned shortcut and shows a step-by-step report: Shizuku state, UserService binding, shortcut state in the system and the result of every launch method with timings</string>
+    <string name="diag_title">Shortcut launch diagnostics</string>
+    <string name="diag_no_shortcut">No shortcut assigned. Pick an app shortcut for “Double-press action” or add one to the action menu — then this button shows the step-by-step launch report.</string>
+    <string name="diag_running">Launching the shortcut for diagnostics…</string>
+    <string name="diag_shizuku_off">Shizuku: NOT available (server not started or access not granted)</string>
+    <string name="diag_shizuku_on">Shizuku: available (%1$s)</string>
+    <string name="diag_bind">UserService (our code inside the shell process): %1$s (%2$s ms)</string>
+    <string name="diag_state">Shortcut in the system: %1$s (“—” means not found in the dump)</string>
+    <string name="diag_ok_short">OK</string>
+    <string name="diag_a_start">2. System startShortcut: %1$s (%2$s ms)</string>
+    <string name="diag_a_pisend">3. PendingIntent sent from shell: %1$s (%2$s ms)</string>
+    <string name="diag_a_pisend_short">PendingIntent from shell</string>
+    <string name="diag_a_piapp">1. PendingIntent from our app (DuoPress): %1$s (%2$s ms)</string>
+    <string name="diag_a_piapp_short">PendingIntent from our app</string>
+    <string name="diag_a_bstart">4. startShortcut via Shizuku binder: %1$s (%2$s ms)</string>
+    <string name="diag_a_bstart_short">startShortcut via binder</string>
+    <string name="diag_a_bpi">5. PendingIntent via Shizuku binder: %1$s (%2$s ms)</string>
+    <string name="diag_a_bpi_short">PendingIntent via binder</string>
+    <string name="diag_a_rebuilt">6. Rebuilt intent from shell: %1$s (%2$s ms)</string>
+    <string name="diag_a_rebuilt_short">Rebuilt intent</string>
+    <string name="diag_a_am">7. am start (shell): %1$s</string>
+    <string name="diag_a_direct">8. Direct activity (exported)</string>
+    <string name="diag_budget_skip">Cascade time budget exhausted — skipped: %1$s</string>
+    <string name="diag_final">Result: %1$s</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_body">Power-button double-press interceptor for Vivo/OriginOS: payment apps, flashlight, camera, Circle to Search in several variations, Gemini overlay, VPN, custom menu and app shortcuts via Shizuku. The interface has two tabs: Actions and Settings.</string>
+    <string name="about_github_btn">Open project on GitHub</string>
+    <string name="about_license">MIT license. Not affiliated with Vivo — uses only public NFC-handler metadata.</string>
 </resources>

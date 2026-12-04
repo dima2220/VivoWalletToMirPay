@@ -40,6 +40,7 @@
     </queries>
 
     <application
+        android:name=".StubApp"
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"
@@ -138,6 +139,46 @@
             android:label="@string/editor_menu_title"
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme" />
+
+        <!-- Релей системных интентов ассистента («новые интенты» как в
+             публичных рецептах для OriginOS): жесты/вызовы ASSIST,
+             VOICE_COMMAND и SEARCH_LONG_PRESS открывают оверлей Gemini.
+             Приложение можно назначить обработчиком ассистента в системе. -->
+        <activity
+            android:name=".AssistIntentActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <action android:name="android.intent.action.SEARCH_LONG_PRESS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Провайдер Shizuku: через него приложение получает binder-токен
+             Shizuku-сервера (shell/ADB-привилегии). INTERACT_ACROSS_USERS_FULL
+             защищает провайдер от доступа чужих приложений. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- Провайдер снимка экрана для CTS «скриншот → Lens». Экспортирован,
+             потому что запасной путь запускается через am start от имени shell
+             (обход блокировки старта из фона), где grant-механика недоступна.
+             Доступ закрыт uid-фильтром в openFile/query: читать снимок могут
+             только uid приложения Google, uid Gemini и наш собственный uid. -->
+        <provider
+            android:name=".ShotProvider"
+            android:authorities="${applicationId}.shot"
+            android:exported="true"
+            android:grantUriPermissions="true" />
 
     </application>
 

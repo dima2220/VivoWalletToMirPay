@@ -22,6 +22,7 @@ import org.json.JSONArray;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Настраиваемое меню действий — открывается по двойному нажатию кнопки питания,
@@ -44,11 +45,25 @@ public class MenuActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        CrashReporter.install(this);
         allowOverKeyguard();
         overridePendingTransition(0, 0);
         drawBehindSystemBars();
         ui = new Ui(this);
-        buildUi();
+        try {
+            buildUi();
+        } catch (Throwable t) {
+            // Меню не должно ронять процесс — показываем причину текстом.
+            CrashReporter.append(this, "menuUi", t);
+            android.widget.TextView err = new android.widget.TextView(this);
+            err.setText(getString(R.string.emergency_title) + "\n\n"
+                    + android.util.Log.getStackTraceString(t));
+            err.setTextColor(0xFFB3261E);
+            err.setTextSize(12);
+            int pad = (int) (16 * getResources().getDisplayMetrics().density);
+            err.setPadding(pad, pad, pad, pad);
+            setContentView(err);
+        }
     }
 
     /**
@@ -227,6 +242,10 @@ public class MenuActivity extends Activity {
                 return getString(R.string.menu_item_camera);
             case PrefsHelper.SPECIAL_CIRCLE_TO_SEARCH:
                 return getString(R.string.menu_item_cts);
+            case PrefsHelper.SPECIAL_CTS_LENS:
+                return getString(R.string.name_cts_lens);
+            case PrefsHelper.SPECIAL_GEMINI:
+                return getString(R.string.name_gemini);
             case PrefsHelper.SPECIAL_VPN:
                 String client = VpnController.resolveClientPackage(this,
                         PrefsHelper.getVpnClient(this));
@@ -281,7 +300,33 @@ public class MenuActivity extends Activity {
         row.addView(tv, tvLp);
 
         row.setOnClickListener(v -> {
-            if (PrefsHelper.SPECIAL_CIRCLE_TO_SEARCH.equals(id)) {
+            if (PrefsHelper.SPECIAL_CTS_LENS.equals(id)) {
+                // Lens сам снимает экран, поэтому панель надо убрать С КАРТИНКИ:
+                // мгновенно прячем все виды (окно остаётся, но полностью
+                // прозрачное — screencap его не захватывает), ждём завершения
+                // 90-мс анимации, затем снимаем экран и отправляем снимок,
+                // ДЕРЖА активность живой: запуск Lens с application-контекста
+                // после закрытия меню система блокирует (ограничение старта
+                // активностей из фона). Действие выполняется синхронно —
+                // активность закрывается строго после отправки снимка.
+                dismissed = true;
+                scrim.animate().alpha(0f).setDuration(90L).start();
+                sheet.animate().alpha(0f).setDuration(90L).start();
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(140L); // анимация прятания успевает закончиться
+                    } catch (InterruptedException ignored) {
+                    }
+                    try {
+                        ActionRunner.runAction(MenuActivity.this, id, null);
+                    } catch (Throwable ignored) {
+                    }
+                    // Завершаем активность строго после отправки снимка
+                    // (this в лямбде — сам MenuActivity).
+                    handler.post(MenuActivity.this::finish);
+                }, "menu-lens").start();
+            } else if (PrefsHelper.SPECIAL_CIRCLE_TO_SEARCH.equals(id)
+                    || PrefsHelper.SPECIAL_CTS_SHIZUKU.equals(id)) {
                 // CTS снимает весь экран в момент запуска сессии ассистента.
                 // Если дёрнуть его сразу — на скриншот попадёт само меню.
                 // Поэтому сначала полностью убираем меню с экрана (анимация,
@@ -289,15 +334,24 @@ public class MenuActivity extends Activity {
                 // запускаем Circle to Search. Анимация панели — 220 мс, finish
                 // в её конце; 550 мс с запасом покрывает снятие окна даже на
                 // медленных прошивках. Контекст — application, т.к. активность
-                // к этому моменту уже закрыта.
+                // к этому моменту уже закрыта (VIS-вызов — binder, старт
+                // активности из фона не нужен).
                 animateOut();
                 final android.content.Context appCtx = getApplicationContext();
                 handler.postDelayed(() -> ActionRunner.runAction(appCtx, id, null), 550L);
             } else {
-                // Остальные действия не снимают экран — запускаем сразу,
-                // параллельно уводя панель вниз.
-                ActionRunner.runAction(MenuActivity.this, id, null);
-                animateOut();
+                // Остальные действия (включая ярлыки приложений и VPN) не снимают
+                // экран. КРИТИЧНО: runAction нельзя вызывать с главного потока —
+                // внутри ShortcutServiceClient.bind() ждёт callback bindUserService,
+                // который Shizuku доставляет в ГЛАВНЫЙ поток; если главный поток
+                // сам заблокирован ожиданием — callback не доставляется никогда,
+                // bind висит все 15 с и активность ловит ANR. Именно поэтому ярлык
+                // в меню «вообще не работал» в 2.5.х: тап выполнял runAction на
+                // UI-потоке. Запускаем действие в фоновом потоке, активность
+                // остаётся живой (прячем только визуал панели) до завершения
+                // действия — прямой запуск активности ярлыка требует видимости.
+                hidePanel();
+                runActionInBackground(id);
             }
         });
 
@@ -316,6 +370,50 @@ public class MenuActivity extends Activity {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * Прячет панель и затемнение визуально, НЕ закрывая активность: активность
+     * закрывает поток действия после завершения — пока она на экране,
+     * startActivity для прямых запусков активностей ярлыков разрешен.
+     */
+    private void hidePanel() {
+        if (dismissed) return;
+        dismissed = true;
+        scrim.animate().alpha(0f).setDuration(160L).start();
+        sheet.animate().translationY(sheet.getHeight())
+                .setDuration(220L)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator(1.4f))
+                .start();
+    }
+
+    /**
+     * Выполняет действие в фоновом потоке и закрывает активность строго после
+     * его завершения. Страховочный finish — 12 с: с 2.5.5 цепочка запуска
+     * ярлыка ВЕРИФИЦИРУЕТ каждый способ (polling dumpsys до 3 с на шаг),
+     * поэтому действие может занимать дольше; держать прозрачную активность
+     * дольше всё равно нельзя, а пути через shell (UserService/am start)
+     * продолжают работать и без видимости. Итог запуска — только в журнале
+     * приложения, без всплывающих сообщений.
+     */
+    private void runActionInBackground(final String id) {
+        final AtomicBoolean closed = new AtomicBoolean(false);
+        final Runnable finishOnce = () -> {
+            if (closed.compareAndSet(false, true)) {
+                if (!isFinishing()) finish();
+            }
+        };
+        handler.postDelayed(finishOnce, 12000L);
+        new Thread(() -> {
+            try {
+                ActionRunner.runAction(MenuActivity.this, id, null);
+            } catch (Throwable ignored) {
+            }
+            // БЕЗ всплывающего сообщения: итог запуска ярлыка виден в журнале
+            // приложения. Всплывашка после каждого пункта меню мешала —
+            // действие и так видно (приложение открывается на экране).
+            handler.post(finishOnce::run);
+        }, "menu-action").start();
     }
 
     /** Плавно уводит панель вниз и закрывает активность (без повторного запуска). */
@@ -353,6 +451,10 @@ public class MenuActivity extends Activity {
                 return R.drawable.ic_action_camera;
             case PrefsHelper.SPECIAL_CIRCLE_TO_SEARCH:
                 return R.drawable.ic_action_search;
+            case PrefsHelper.SPECIAL_CTS_LENS:
+                return R.drawable.ic_action_camera;
+            case PrefsHelper.SPECIAL_GEMINI:
+                return R.drawable.ic_action_assistant;
             case PrefsHelper.SPECIAL_VPN:
                 return R.drawable.ic_action_vpn;
             case PrefsHelper.SPECIAL_MENU:

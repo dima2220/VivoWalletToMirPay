@@ -45,8 +45,21 @@ public class MenuEditorActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        CrashReporter.install(this);
         ui = new Ui(this);
-        buildUi();
+        try {
+            buildUi();
+        } catch (Throwable t) {
+            CrashReporter.append(this, "editorUi", t);
+            android.widget.TextView err = new android.widget.TextView(this);
+            err.setText(getString(R.string.emergency_title) + "\n\n"
+                    + android.util.Log.getStackTraceString(t));
+            err.setTextColor(0xFFB3261E);
+            err.setTextSize(12);
+            int pad = (int) (16 * getResources().getDisplayMetrics().density);
+            err.setPadding(pad, pad, pad, pad);
+            setContentView(err);
+        }
     }
 
     @Override
@@ -333,18 +346,14 @@ public class MenuEditorActivity extends Activity {
                 {PrefsHelper.SPECIAL_CAMERA, getString(R.string.name_camera)},
                 {PrefsHelper.SPECIAL_VPN, getString(R.string.name_vpn)},
                 {PrefsHelper.SPECIAL_CIRCLE_TO_SEARCH, getString(R.string.name_cts)},
+                {PrefsHelper.SPECIAL_CTS_LENS, getString(R.string.name_cts_lens)},
+                {PrefsHelper.SPECIAL_GEMINI, getString(R.string.name_gemini)},
         };
         for (String[] sp : specials) {
             content.addView(makePickRow(sp[0], sp[1], null));
         }
 
-        currentDialog = new AlertDialog.Builder(this)
-                .setView(content)
-                .setNegativeButton(R.string.btn_close, null)
-                .setOnDismissListener(d -> currentDialog = null)
-                .create();
-        currentDialog.show();
-        applyDialogBackground(currentDialog);
+        showScrollableDialog(content);
     }
 
     /** Округлый фон диалога в цветах Material You — вместо системных рамок. */
@@ -415,7 +424,7 @@ public class MenuEditorActivity extends Activity {
                 boolean match = q.isEmpty()
                         || e.label.toLowerCase(Locale.getDefault()).contains(q)
                         || e.packageName.toLowerCase(Locale.getDefault()).contains(q);
-                if (!match || shown >= 10) continue;
+                if (!match || shown >= 24) continue;
                 shown++;
                 appList.addView(makePickRow(PrefsHelper.APP_PREFIX + e.packageName, e.label, e.icon));
             }
@@ -442,23 +451,55 @@ public class MenuEditorActivity extends Activity {
             }
         });
 
-        ScrollView scroller = new ScrollView(this);
-        scroller.setFillViewport(false);
-        scroller.setVerticalScrollBarEnabled(false);
-        scroller.addView(appList);
-        LinearLayout.LayoutParams scrollerLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, (int) ui.dp(320));
-        scrollerLp.topMargin = (int) ui.dp(8);
-        content.addView(scroller, scrollerLp);
+        // Список приложений прямо внутри общего прокручиваемого диалога —
+        // без вложенного скролла и без жёстких 320 dp (низ диалога больше
+        // не «отрезается», прокрутка не «дралась» между двумя скроллами).
+        content.addView(appList, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        showScrollableDialog(content);
+        updateList[0].run();
+    }
+
+    /**
+     * Диалог с прокруткой: содержимое обёрнуто в ScrollView, высота окна
+     * ограничена 86% экрана (кнопка «Закрыть» всегда видна внизу).
+     */
+    private void showScrollableDialog(View content) {
+        ScrollView outer = new ScrollView(this);
+        outer.setVerticalScrollBarEnabled(false);
+        outer.addView(content, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         currentDialog = new AlertDialog.Builder(this)
-                .setView(content)
+                .setView(outer)
                 .setNegativeButton(R.string.btn_close, null)
                 .setOnDismissListener(d -> currentDialog = null)
                 .create();
         currentDialog.show();
         applyDialogBackground(currentDialog);
-        updateList[0].run();
+        capDialogHeight(outer);
+    }
+
+    /** Ограничивает высоту открытого диалога 86% высоты экрана. */
+    private void capDialogHeight(final ScrollView outer) {
+        final View inner = outer.getChildAt(0);
+        outer.post(() -> {
+            try {
+                if (currentDialog == null || currentDialog.getWindow() == null) return;
+                int innerH = inner.getHeight();
+                if (innerH <= 0) return;
+                int maxH = (int) (getResources().getDisplayMetrics().heightPixels * 0.86f);
+                int chrome = (int) ui.dp(72);
+                int want = Math.min(maxH, innerH + chrome);
+                android.view.WindowManager.LayoutParams lp =
+                        currentDialog.getWindow().getAttributes();
+                if (Math.abs(lp.height - want) > (int) ui.dp(2)) {
+                    lp.height = want;
+                    currentDialog.getWindow().setAttributes(lp);
+                }
+            } catch (Throwable ignored) {
+            }
+        });
     }
 
     /** Строка выбора (действие или приложение) — тап добавляет пункт в меню. */
@@ -552,6 +593,10 @@ public class MenuEditorActivity extends Activity {
                 return getString(R.string.name_camera);
             case PrefsHelper.SPECIAL_CIRCLE_TO_SEARCH:
                 return getString(R.string.name_cts);
+            case PrefsHelper.SPECIAL_CTS_LENS:
+                return getString(R.string.name_cts_lens);
+            case PrefsHelper.SPECIAL_GEMINI:
+                return getString(R.string.name_gemini);
             case PrefsHelper.SPECIAL_VPN:
                 String client = VpnController.resolveClientPackage(this,
                         PrefsHelper.getVpnClient(this));
@@ -585,6 +630,10 @@ public class MenuEditorActivity extends Activity {
                 return R.drawable.ic_action_camera;
             case PrefsHelper.SPECIAL_CIRCLE_TO_SEARCH:
                 return R.drawable.ic_action_search;
+            case PrefsHelper.SPECIAL_CTS_LENS:
+                return R.drawable.ic_action_camera;
+            case PrefsHelper.SPECIAL_GEMINI:
+                return R.drawable.ic_action_assistant;
             case PrefsHelper.SPECIAL_VPN:
                 return R.drawable.ic_action_vpn;
             case PrefsHelper.SPECIAL_MENU:
